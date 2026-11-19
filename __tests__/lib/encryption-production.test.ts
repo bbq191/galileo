@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import CryptoJS from 'crypto-js';
 import { decryptPassword, encryptPassword } from '@/lib/database/encryption';
-import { EncryptionManager } from '@/lib/security/encryption';
+import { EncryptionManager, decryptPassword as decryptStoredSecret, encryptPassword as encryptStoredSecret } from '@/lib/security/encryption';
 import { PUBLIC_ENCRYPTION_KEY_VALUES } from '@/lib/security/encryption-key-policy';
 
 const ORIGINAL_ENV = process.env.NODE_ENV;
@@ -87,5 +87,50 @@ describe('EncryptionManager 的生产边界', () => {
     const manager = new EncryptionManager();
     const encrypted = manager.encryptString('fixture-secret');
     expect(manager.decryptString(encrypted)).toBe('fixture-secret');
+  });
+});
+
+describe('decryptPassword 导出', () => {
+  const legacyPlain = 'legacy-plain-record';
+
+  it('生产环境缺少密钥或使用公开示例值时抛错，不返回原文或空串', () => {
+    setNodeEnv('production');
+    delete process.env.ENCRYPTION_KEY;
+    expect(() => decryptStoredSecret('opaque-ciphertext')).toThrow(/ENCRYPTION_KEY/);
+
+    for (const placeholder of PUBLIC_ENCRYPTION_KEY_VALUES) {
+      process.env.ENCRYPTION_KEY = placeholder;
+      expect(() => decryptStoredSecret('opaque-ciphertext')).toThrow(/ENCRYPTION_KEY/);
+    }
+  });
+
+  it('生产环境的合法密文可以往返', () => {
+    setNodeEnv('production');
+    process.env.ENCRYPTION_KEY = LEGITIMATE;
+    const encrypted = encryptStoredSecret('fixture-secret');
+    expect(decryptStoredSecret(encrypted)).toBe('fixture-secret');
+    expect(encrypted.split(':')).toHaveLength(3);
+  });
+
+  it('生产环境对错误密钥和损坏密文抛错，不把输入当结果', () => {
+    setNodeEnv('production');
+    process.env.ENCRYPTION_KEY = LEGITIMATE;
+    const encrypted = encryptStoredSecret('fixture-secret');
+    process.env.ENCRYPTION_KEY = `${LEGITIMATE}-other`;
+
+    expect(() => decryptStoredSecret(encrypted)).toThrow(/解密失败/);
+    process.env.ENCRYPTION_KEY = LEGITIMATE;
+    expect(() => decryptStoredSecret(`${encrypted}ff`)).toThrow();
+    expect(() => decryptStoredSecret(legacyPlain)).toThrow();
+  });
+
+  it('非生产环境仍可读开发默认密钥的密文，也无法识别的旧明文按原样返回', () => {
+    setNodeEnv('test');
+    delete process.env.ENCRYPTION_KEY;
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const encrypted = encryptStoredSecret('fixture-secret');
+    expect(decryptStoredSecret(encrypted)).toBe('fixture-secret');
+    expect(decryptStoredSecret(legacyPlain)).toBe(legacyPlain);
   });
 });
