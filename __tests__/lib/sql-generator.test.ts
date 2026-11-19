@@ -6,14 +6,14 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import { SQLGenerator } from '@/lib/sql/generator/sql-generator';
 import { buildSQLCacheVariant } from '@/lib/cache/sql-cache-variant';
 
-const SQL = 'SELECT COUNT(*) FROM `live`.`tb_room`';
+const SQL = 'SELECT COUNT(*) FROM `example_shop`.`ex_shop_counter`';
 
-function contextFor(sourceId: number, databaseName = 'live'): any {
+function contextFor(sourceId: number, databaseName = 'example_shop'): any {
   return {
     tables: [
       {
         databaseName,
-        tableName: 'tb_room',
+        tableName: 'ex_shop_counter',
         database: { databaseName, sourceId },
         columns: [{ columnName: 'id', dataType: 'int', isPrimaryKey: true }],
       },
@@ -27,11 +27,11 @@ function contextFor(sourceId: number, databaseName = 'live'): any {
 function createGenerator() {
   const aiClient = {
     chat: jest.fn(async (..._args: any[]) =>
-      JSON.stringify({ sql: SQL, explanation: '统计', confidence: 0.9, usedTables: ['tb_room'], usedColumns: [] })
+      JSON.stringify({ sql: SQL, explanation: '统计', confidence: 0.9, usedTables: ['ex_shop_counter'], usedColumns: [] })
     ),
   };
   const crossDbHandler = {
-    analyzeCrossDatabaseQuery: () => ({ isCrossDatabase: false, databases: ['live'], crossDbJoins: [] }),
+    analyzeCrossDatabaseQuery: () => ({ isCrossDatabase: false, databases: ['example_shop'], crossDbJoins: [] }),
   };
   const queryCacheManager = {
     getSQL: jest.fn(async (..._args: any[]): Promise<any> => null),
@@ -41,7 +41,7 @@ function createGenerator() {
   return { generator, aiClient, queryCacheManager };
 }
 
-const intent: any = { type: 'aggregate', entities: { tables: ['tb_room'] }, conditions: {} };
+const intent: any = { type: 'aggregate', entities: { tables: ['ex_shop_counter'] }, conditions: {} };
 
 beforeEach(() => {
   jest.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -75,7 +75,7 @@ describe('SQLGenerator', () => {
     await generator.generate(intent, context, { promptAppendixDigest: 'abc' });
 
     const variant = buildSQLCacheVariant(context, 'abc');
-    expect(variant).toBe('1:live.tb_room|abc');
+    expect(variant).toBe('1:example_shop.ex_shop_counter|abc');
     expect(queryCacheManager.getSQL).toHaveBeenCalledWith(intent, variant);
     expect(queryCacheManager.setSQL).toHaveBeenCalledWith(intent, expect.objectContaining({ sql: SQL }), variant);
   });

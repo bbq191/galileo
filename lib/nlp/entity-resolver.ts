@@ -23,7 +23,7 @@ export class EntityResolver {
    */
   async searchTables(hint: string, limit: number = 10): Promise<EntityMatch[]> {
     try {
-      // 处理带数据库前缀的表名（如 db_live.tb_live_all_room）
+      // 处理带数据库前缀的表名（如 example_shop.ex_shop_counter）
       let tableName = hint;
       let databaseName: string | undefined;
 

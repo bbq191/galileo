@@ -409,9 +409,9 @@ export class IntentRecognizer {
 
     // ID 字段的别名
     const idFieldAliases: Record<string, string[]> = {
-      room_id: ['live_id', 'uid', 'id', 'room_id'],
+      counter_id: ['counter_id', 'uid', 'id'],
       user_id: ['uid', 'userid', 'user_id'],
-      id: ['uid', 'id', 'live_id'],
+      id: ['uid', 'id', 'counter_id'],
     };
 
     const lowerTarget = targetColumn.toLowerCase();
