@@ -340,7 +340,9 @@ CSP_POLICY="default-src 'self'; script-src 'self' 'unsafe-eval'"
 
 ### 1. 数据库密码加密
 
-Galileo 使用 AES-256-CBC 加密存储外部数据源密码。
+外部数据源密码由 `lib/database/encryption.ts` 用 CryptoJS 的 AES 口令加密保存，密文格式没有在这次改动中调整。生产环境如果缺少 `DATABASE_ENCRYPTION_KEY`，或者该值仍是仓库里的公开示例/开发默认值，加解密会直接失败。`lib/security/encryption.ts` 对 `ENCRYPTION_KEY` 采用同样的生产拒绝规则，非生产仍可回退到原来的开发默认值；它的算法仍是 AES-256-GCM。
+
+已经用旧密钥加密的数据，换密钥后无法解密。这次没有提供重加密迁移。
 
 配置加密密钥：
 
@@ -372,9 +374,9 @@ const decrypted = crypto.AES.decrypt(
 
 ### 3. 安全建议
 
-- ✅ 定期更换加密密钥（每 6-12 个月）
-- ✅ 不同环境使用不同密钥
+- ✅ 不同环境使用不同密钥，且不要使用仓库中的公开示例值
 - ✅ 密钥妥善保管，不要提交到版本控制
+- ✅ 更换密钥前要另行安排重加密；只改环境变量会让已保存的数据源密码无法读出
 
 ---
 
