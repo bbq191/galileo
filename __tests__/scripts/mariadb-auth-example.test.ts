@@ -55,10 +55,44 @@ describe('fix-auth-mariadb-10.4.sh', () => {
     };
 
     expect(run({ ...base, GALILEO_DB_HOST: '%' }).status).not.toBe(0);
+    expect(run({ ...base, GALILEO_DB_HOST: 'db_example' }).status).not.toBe(0);
     expect(run({ ...base, GALILEO_DB_PASSWORD: 'short' }).status).not.toBe(0);
     expect(run({ ...base, GALILEO_DB_SCHEMA: 'mysql' }).status).not.toBe(0);
     fs.chmodSync(defaults, 0o644);
     expect(run(base).status).not.toBe(0);
+  });
+
+  it('反斜杠、引号、组合输入和 shell 元字符在调用 mysql 前被拒绝', () => {
+    const dir = scratch('galileo-auth-reject-');
+    const defaults = path.join(dir, 'client.cnf');
+    const marker = path.join(dir, 'mysql-was-called');
+    const bin = path.join(dir, 'bin');
+    fs.mkdirSync(bin);
+    fs.writeFileSync(defaults, '[client]\nuser=fixture\n', { mode: 0o600 });
+    fs.writeFileSync(path.join(bin, 'mysql'), `#!/bin/sh\ntouch "${marker}"\n`, { mode: 0o755 });
+    const base = {
+      GALILEO_MYSQL_DEFAULTS_FILE: defaults,
+      GALILEO_DB_ACCOUNT: 'example_reader',
+      GALILEO_DB_HOST: 'db.example',
+      GALILEO_DB_SCHEMA: 'example_shop',
+      GALILEO_DB_PASSWORD: PASSWORD,
+    };
+    const rejected = [
+      'Fixture-Pass\\',
+      "Fixture'Pass-1",
+      "Abcd'\\efghij",
+      'Fixture$(touch /tmp/galileo-should-not-exist)',
+      'Fixture`touch`xx',
+      "Fixture-Pass'; GRANT ALL ON *.* TO 'x'@'%'",
+    ];
+
+    for (const password of rejected) {
+      const result = run({ ...base, GALILEO_DB_PASSWORD: password }, bin);
+      expect(result.status).not.toBe(0);
+      expect(fs.existsSync(marker)).toBe(false);
+      expect(result.stdout).not.toContain(password);
+    }
+    expect(fs.existsSync('/tmp/galileo-should-not-exist')).toBe(false);
   });
 
   it('配置齐全时才把 SQL 交给 mysql，标准输出不含口令', () => {
