@@ -176,16 +176,19 @@ export class EncryptionManager {
 }
 
 /**
- * 默认加密管理器实例
+ * 默认加密管理器实例。缓存键包含环境和密钥配置，避免换密钥后仍用旧实例。
  */
 let defaultEncryptionManager: EncryptionManager | null = null;
+let defaultEncryptionStamp = '';
 
 /**
  * 获取默认加密管理器
  */
 export function getEncryptionManager(): EncryptionManager {
-  if (!defaultEncryptionManager) {
+  const stamp = `${process.env.NODE_ENV ?? ''}\0${process.env.ENCRYPTION_KEY ?? ''}`;
+  if (!defaultEncryptionManager || defaultEncryptionStamp !== stamp) {
     defaultEncryptionManager = new EncryptionManager();
+    defaultEncryptionStamp = stamp;
   }
   return defaultEncryptionManager;
 }
@@ -199,13 +202,21 @@ export function encryptPassword(password: string): string {
 
 /**
  * 便捷解密函数
+ *
+ * 生产环境失败即抛错：缺失密钥、公开示例/开发默认值、错误密钥或损坏密文都不会回退成原文或空串。
+ * 非生产环境仍把「无法按本格式解密」的旧明文记录原样返回，便于本地读取尚未加密的旧值。
+ * 这不是迁移。用旧默认密钥加密过的数据，必须由操作者在维护窗口自行导出并用新密钥重加密；本函数不重加密、不删除数据。
+ * 未知旧密文不能当成已经迁移。
  */
 export function decryptPassword(encryptedPassword: string): string {
+  const manager = getEncryptionManager();
   try {
-    return getEncryptionManager().decryptString(encryptedPassword);
+    return manager.decryptString(encryptedPassword);
   } catch (error) {
-    // 如果解密失败，可能是旧数据未加密，直接返回原值
-    console.warn('密码解密失败，返回原始值:', error);
+    if (process.env.NODE_ENV === 'production') {
+      throw error instanceof Error ? error : new Error('生产环境解密失败');
+    }
+    console.warn('非生产环境解密失败，未加密的旧记录按原样返回；生产环境会直接失败');
     return encryptedPassword;
   }
 }
