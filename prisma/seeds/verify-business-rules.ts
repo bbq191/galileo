@@ -14,7 +14,7 @@ async function verifyBusinessRules() {
     console.log(`✅ business_term_mappings: ${termsCount} 条记录`);
 
     const sampleTerm = await prisma.businessTermMapping.findFirst({
-      where: { term: '寿险' }
+      where: { term: '星河柜台' }
     });
     if (sampleTerm) {
       console.log(`   示例: ${sampleTerm.term} (${sampleTerm.category})`);
@@ -25,7 +25,7 @@ async function verifyBusinessRules() {
     console.log(`\n✅ sharding_patterns: ${patternsCount} 条记录`);
 
     const samplePattern = await prisma.shardingPattern.findFirst({
-      where: { baseTableName: 'tb_live_watch_detail' }
+      where: { baseTableName: 'ex_counter_visit' }
     });
     if (samplePattern) {
       console.log(`   示例: ${samplePattern.patternName} (${samplePattern.shardCount} 个分表)`);
@@ -58,7 +58,7 @@ async function verifyBusinessRules() {
     console.log(`\n✅ aggregation_rules: ${aggregationsCount} 条记录`);
 
     const sampleAggregation = await prisma.aggregationRule.findFirst({
-      where: { metricName: '观看时长' }
+      where: { metricName: '停留时长' }
     });
     if (sampleAggregation) {
       console.log(`   示例: ${sampleAggregation.name} (${sampleAggregation.aggregationFunction})`);

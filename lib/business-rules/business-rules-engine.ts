@@ -443,7 +443,7 @@ export class BusinessRulesEngine {
    * 匹配问题中提到的聚合指标
    *
    * 按指标名长度从长到短匹配，被更长指标包含的短指标不再重复命中
-   * （如「平均观看时长」不会同时命中「观看时长」）
+   * （如「平均停留时长」不会同时命中「停留时长」）
    */
   async matchAggregationRules(naturalLanguageQuery: string): Promise<AggregationRuleResult[]> {
     try {

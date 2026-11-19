@@ -21,13 +21,13 @@ import { buildBusinessRulesContext, extractFilterColumns } from '@/lib/business-
 const decimal = (n: number) => new Prisma.Decimal(n);
 
 function table(tableName: string, columns: string[]) {
-  return { databaseName: 'live', tableName, columns: columns.map((columnName) => ({ columnName })) };
+  return { databaseName: 'example_shop', tableName, columns: columns.map((columnName) => ({ columnName })) };
 }
 
 const context: any = {
   tables: [
-    table('tb_live_watch_detail', ['id', 'user_id', 'watch_time', 'created_at']),
-    table('tb_live_all_room', ['live_id', 'orgId', 'is_deleted', 'status']),
+    table('ex_counter_visit', ['id', 'user_id', 'stay_seconds', 'created_at']),
+    table('ex_shop_counter', ['counter_id', 'org_code', 'is_deleted', 'status']),
   ],
   relationships: [],
   columns: [],
@@ -49,21 +49,21 @@ describe('BusinessRulesEngine', () => {
     redis.get.mockRejectedValue(new Error('ECONNREFUSED'));
     redis.set.mockRejectedValue(new Error('ECONNREFUSED'));
     db.businessTermMapping.findMany.mockResolvedValue([
-      { id: 1, term: '观看时长', category: 'metric', targetType: 'column', targetTable: 'tb_live_watch_detail', targetColumn: 'watch_time', targetValue: null, priority: 1, confidence: decimal(0.9) },
+      { id: 1, term: '停留时长', category: 'metric', targetType: 'column', targetTable: 'ex_counter_visit', targetColumn: 'stay_seconds', targetValue: null, priority: 1, confidence: decimal(0.9) },
     ]);
 
-    const terms = await new BusinessRulesEngine().matchBusinessTerms('统计本月观看时长');
+    const terms = await new BusinessRulesEngine().matchBusinessTerms('统计本月停留时长');
 
-    expect(terms).toMatchObject([{ id: 1, term: '观看时长' }]);
+    expect(terms).toMatchObject([{ id: 1, term: '停留时长' }]);
   });
 
   it.each([
-    ['查询观看时长最高的10个主播', '查询{指标}最{高/低}的{N}个{维度}', true],
-    ['查询观看时长最低的10个主播', '查询{指标}最{高/低}的{N}个{维度}', true],
-    ['按地区和月份统计观看人数', '按{维度1}和{维度2}统计{指标}', true],
-    ['观看人数的环比', '{指标}的{同比/环比}', true],
-    ['统计观看人数', '{指标}的{同比/环比}', false],
-    ['查询直播间列表', '查询{主题}的明细数据', false],
+    ['查询停留时长最高的10个店员', '查询{指标}最{高/低}的{N}个{维度}', true],
+    ['查询停留时长最低的10个店员', '查询{指标}最{高/低}的{N}个{维度}', true],
+    ['按地区和月份统计到店人数', '按{维度1}和{维度2}统计{指标}', true],
+    ['到店人数的环比', '{指标}的{同比/环比}', true],
+    ['统计到店人数', '{指标}的{同比/环比}', false],
+    ['查询柜台列表', '查询{主题}的明细数据', false],
   ])('模板匹配：「%s」vs「%s」→ %s', async (query, pattern, expected) => {
     db.queryTemplate.findMany.mockResolvedValue([
       { id: 1, name: 't', category: 'c', naturalLanguagePattern: pattern, sqlTemplate: 'SELECT 1', parameters: null, examples: null },
@@ -76,11 +76,11 @@ describe('BusinessRulesEngine', () => {
 
   it('聚合规则：长指标名优先，不重复命中被包含的短指标', async () => {
     db.aggregationRule.findMany.mockResolvedValue([
-      { id: 1, name: '观看时长汇总', metricName: '观看时长', sourceTable: 'tb_live_watch_detail', sourceColumn: 'watch_time', aggregationFunction: 'SUM', unit: null, semanticDescription: null },
-      { id: 2, name: '平均观看时长', metricName: '平均观看时长', sourceTable: 'tb_live_watch_detail', sourceColumn: 'watch_time', aggregationFunction: 'AVG', unit: '秒', semanticDescription: null },
+      { id: 1, name: '停留时长汇总', metricName: '停留时长', sourceTable: 'ex_counter_visit', sourceColumn: 'stay_seconds', aggregationFunction: 'SUM', unit: null, semanticDescription: null },
+      { id: 2, name: '平均停留时长', metricName: '平均停留时长', sourceTable: 'ex_counter_visit', sourceColumn: 'stay_seconds', aggregationFunction: 'AVG', unit: '秒', semanticDescription: null },
     ]);
 
-    const rules = await new BusinessRulesEngine().matchAggregationRules('本月平均观看时长');
+    const rules = await new BusinessRulesEngine().matchAggregationRules('本月平均停留时长');
 
     expect(rules.map((r) => r.id)).toEqual([2]);
   });
@@ -130,15 +130,15 @@ describe('buildBusinessRulesContext', () => {
     const rules = await buildBusinessRulesContext(engine(), '统计数量', context);
 
     expect(rules!.applied.filters).toEqual(['有效数据过滤', '最近30天数据']);
-    expect(rules!.promptSection).toContain('有效数据过滤（适用于 tb_live_all_room）');
-    expect(rules!.promptSection).toContain('最近30天数据（适用于 tb_live_watch_detail）');
+    expect(rules!.promptSection).toContain('有效数据过滤（适用于 ex_shop_counter）');
+    expect(rules!.promptSection).toContain('最近30天数据（适用于 ex_counter_visit）');
     expect(rules!.promptSection).not.toContain('tenant_id');
     expect(rules!.appliedIds.filterIds).toEqual([1, 2]);
   });
 
   it('指定表的过滤条件只在该表出现在元数据中时注入', async () => {
     db.commonFilter.findMany.mockResolvedValue([
-      { id: 1, name: '寿险部门', targetTable: 'tb_other', filterCondition: 'x = 1', autoApply: false, priority: 1, semanticKeywords: null },
+      { id: 1, name: '星河柜台', targetTable: 'tb_other', filterCondition: 'x = 1', autoApply: false, priority: 1, semanticKeywords: null },
     ]);
 
     expect(await buildBusinessRulesContext(engine(), '统计数量', context)).toBeNull();
@@ -146,38 +146,38 @@ describe('buildBusinessRulesContext', () => {
 
   it('业务术语：目标表或字段不在元数据中的被丢弃；时间类术语保留', async () => {
     db.businessTermMapping.findMany.mockResolvedValue([
-      { id: 1, term: '观看时长', category: 'metric', targetType: 'column', targetTable: 'tb_live_watch_detail', targetColumn: 'watch_time', targetValue: null, priority: 1, confidence: decimal(0.9) },
-      { id: 2, term: '时长', category: 'metric', targetType: 'column', targetTable: 'tb_live_watch_detail', targetColumn: 'not_exists', targetValue: null, priority: 2, confidence: decimal(0.9) },
+      { id: 1, term: '停留时长', category: 'metric', targetType: 'column', targetTable: 'ex_counter_visit', targetColumn: 'stay_seconds', targetValue: null, priority: 1, confidence: decimal(0.9) },
+      { id: 2, term: '时长', category: 'metric', targetType: 'column', targetTable: 'ex_counter_visit', targetColumn: 'not_exists', targetValue: null, priority: 2, confidence: decimal(0.9) },
       { id: 3, term: '本月', category: 'time', targetType: 'expression', targetTable: null, targetColumn: null, targetValue: '{"sql":"MONTH(NOW())"}', priority: 3, confidence: decimal(1) },
       { id: 4, term: '统计', category: 'x', targetType: 'table', targetTable: 'tb_unknown', targetColumn: null, targetValue: null, priority: 4, confidence: decimal(1) },
     ]);
 
-    const rules = await buildBusinessRulesContext(engine(), '统计本月观看时长', context);
+    const rules = await buildBusinessRulesContext(engine(), '统计本月停留时长', context);
 
-    expect(rules!.applied.terms).toEqual(['观看时长', '本月']);
+    expect(rules!.applied.terms).toEqual(['停留时长', '本月']);
     expect(rules!.promptSection).toContain('MONTH(NOW())');
   });
 
   it('聚合规则渲染 COUNT_DISTINCT，并且来源表必须在元数据中', async () => {
     db.aggregationRule.findMany.mockResolvedValue([
-      { id: 1, name: '观看人数', metricName: '观看人数', sourceTable: 'tb_live_watch_detail', sourceColumn: 'user_id', aggregationFunction: 'COUNT_DISTINCT', unit: '人', semanticDescription: null },
+      { id: 1, name: '到店人数', metricName: '到店人数', sourceTable: 'ex_counter_visit', sourceColumn: 'user_id', aggregationFunction: 'COUNT_DISTINCT', unit: '人', semanticDescription: null },
       { id: 2, name: '订单数', metricName: '订单数', sourceTable: 'tb_order', sourceColumn: 'id', aggregationFunction: 'COUNT', unit: null, semanticDescription: null },
     ]);
 
-    const rules = await buildBusinessRulesContext(engine(), '本月观看人数和订单数', context);
+    const rules = await buildBusinessRulesContext(engine(), '本月到店人数和订单数', context);
 
-    expect(rules!.applied.aggregations).toEqual(['观看人数']);
-    expect(rules!.promptSection).toContain('COUNT(DISTINCT tb_live_watch_detail.user_id)（单位：人）');
+    expect(rules!.applied.aggregations).toEqual(['到店人数']);
+    expect(rules!.promptSection).toContain('COUNT(DISTINCT ex_counter_visit.user_id)（单位：人）');
   });
 
   it('规则内容不同则摘要不同（用于 SQL 缓存 key）', async () => {
     db.commonFilter.findMany.mockResolvedValue([
-      { id: 1, name: 'a', targetTable: 'tb_live_all_room', filterCondition: 'status = 1', autoApply: true, priority: 1, semanticKeywords: null },
+      { id: 1, name: 'a', targetTable: 'ex_shop_counter', filterCondition: 'status = 1', autoApply: true, priority: 1, semanticKeywords: null },
     ]);
     const first = await buildBusinessRulesContext(engine(), 'q', context);
 
     db.commonFilter.findMany.mockResolvedValue([
-      { id: 1, name: 'a', targetTable: 'tb_live_all_room', filterCondition: 'status = 2', autoApply: true, priority: 1, semanticKeywords: null },
+      { id: 1, name: 'a', targetTable: 'ex_shop_counter', filterCondition: 'status = 2', autoApply: true, priority: 1, semanticKeywords: null },
     ]);
     const second = await buildBusinessRulesContext(engine(), 'q', context);
 

@@ -15,7 +15,7 @@ import type { UserPermissions } from '@/lib/sql/validator/types';
 
 const context: any = {
   tables: [
-    { databaseName: 'db_live', tableName: 'tb_live_all_room', columns: [{ columnName: 'live_id' }, { columnName: 'starttime' }] },
+    { databaseName: 'example_shop', tableName: 'ex_shop_counter', columns: [{ columnName: 'counter_id' }, { columnName: 'starttime' }] },
     { databaseName: 'shop', tableName: 'users', columns: [{ columnName: 'id' }, { columnName: 'name' }] },
     { databaseName: 'shop', tableName: 'orders', columns: [{ columnName: 'id' }, { columnName: 'user_id' }, { columnName: 'amount' }] },
   ],
@@ -30,12 +30,12 @@ const validate = (sql: string, permissions = unrestricted) => validator.validate
 
 describe('SQLValidator - 应通过', () => {
   it.each([
-    ['计数', 'SELECT COUNT(*) FROM `db_live`.`tb_live_all_room`'],
-    ['条件', 'SELECT COUNT(*) FROM `db_live`.`tb_live_all_room` WHERE live_id > 100'],
-    ['排序分页', 'SELECT * FROM `db_live`.`tb_live_all_room` ORDER BY live_id DESC LIMIT 10'],
+    ['计数', 'SELECT COUNT(*) FROM `example_shop`.`ex_shop_counter`'],
+    ['条件', 'SELECT COUNT(*) FROM `example_shop`.`ex_shop_counter` WHERE counter_id > 100'],
+    ['排序分页', 'SELECT * FROM `example_shop`.`ex_shop_counter` ORDER BY counter_id DESC LIMIT 10'],
     [
       '按月分组',
-      "SELECT DATE_FORMAT(starttime, '%Y-%m') AS month, COUNT(*) AS count FROM `db_live`.`tb_live_all_room` WHERE YEAR(starttime) = 2025 GROUP BY month ORDER BY month ASC",
+      "SELECT DATE_FORMAT(starttime, '%Y-%m') AS month, COUNT(*) AS count FROM `example_shop`.`ex_shop_counter` WHERE YEAR(starttime) = 2025 GROUP BY month ORDER BY month ASC",
     ],
     [
       '带库名前缀的别名 JOIN（曾被误判为「表 u.name 不存在」）',
