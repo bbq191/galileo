@@ -6,11 +6,11 @@
 - 执行方: 云端私有分支准备，未合并
 - 分支: cursor/generalize-sanitize-3629
 - 更新时间: 2026-11-19
-- 引用: 第一阶段只读盘点
+- 引用: 第一阶段只读盘点；二审回执绑定 `8bd7b2e`
 
 ## 当前状态
 
-三块改动已提交到私有分支，等待只读二审和用户验收。本单不是 verified，也不是 done。
+三块改动已提交到私有分支。二审两项阻断已按回执返工，仍等待只读二审和用户验收。本单不是 verified，也不是 done。
 
 ## 范围
 
@@ -30,6 +30,15 @@
 - [ ] 只读二审
 - [ ] 用户最终验收
 
+## 二审返工
+
+回执绑定 `8bd7b2e`，只处理两项阻断：
+
+- 生产环境的便捷解密不再把密钥或密文错误吞掉后返回原文。非生产环境仍可把无法识别的旧明文原样返回。没有重加密，也没有删除数据。用旧默认密钥加密过的记录，要由操作者自行导出后再用新密钥加密。
+- 账号脚本不再拼接会随 sql_mode 改变含义的转义。反斜杠、引号和 shell 元字符直接拒绝。主机通配 `%`、`*`、`_` 拒绝。没有连接 MariaDB 实库，服务端是否接受最终语句仍未核实。
+
+建议项（跨平台 stat、密钥长度、作者注释、依赖升级）没有做。
+
 ## 结果
 
 - 公开性：实施前只读查询仓库对象，`private=true`，`visibility=private`。推送前会再查一次。
@@ -43,6 +52,14 @@
 - `npm run lint` 通过。`npx tsc --noEmit` 通过。
 - `npm run build` 第一次在编译和静态页生成之后被 Next.js 安全提示中断，退出码 1。同一命令重试后退出码 0，并留下已知漏洞警告。构建使用的是本地占位环境变量，没有连接数据库。本次没有升级 Next.js。
 - `npm ci` 报告 32 个依赖漏洞（30 moderate，2 high）。没有运行 `npm audit fix`。
+
+## 返工验证
+
+- 出站拦截下的定向回归：`npx jest --watchman=false --runInBand __tests__/lib/encryption-production.test.ts __tests__/scripts/mariadb-auth-example.test.ts`，14 passed。
+- 返工提交：`64ce63d408cd15967d744b9750be38e4c34010ad`、`1507d937958db35d79e18020cdf392c5b2a274a7`。
+- 同一拦截下的全量 `npx jest --watchman=false --runInBand`：384 passed。父进程若残留 `NODE_ENV=production`，React 测试会因生产构建缺少 `act` 失败；去掉该环境变量后全量通过。
+- `npx eslint lib/security/encryption.ts __tests__/lib/encryption-production.test.ts` 通过。`npm run lint` 通过。`npx tsc --noEmit` 通过。
+- 未连接 MariaDB、MySQL、Redis 或远程模型。未重加密历史数据。
 
 ## 未测
 
