@@ -1,6 +1,6 @@
 # Galileo
 
-自然语言转 SQL 智能查询系统。基于 Next.js 14 全栈架构，集成 Deepseek AI 引擎，将用户的自然语言问题转换为精确的 SQL 查询并执行。
+自然语言转 SQL 智能查询系统。基于 Next.js 16 全栈架构，集成 Deepseek AI 引擎，将用户的自然语言问题转换为精确的 SQL 查询并执行。
 
 ---
 
@@ -8,10 +8,10 @@
 
 | 类别 | 技术 |
 |------|------|
-| 框架 | Next.js 14 (App Router) + React 18 + TypeScript 5 |
+| 框架 | Next.js 16 (App Router) + React 19 + TypeScript 5 |
 | 样式 | Tailwind CSS 3 + DaisyUI 5 |
 | 状态管理 | Redux 5 |
-| ORM | Prisma 6 + MySQL 8 |
+| ORM | Prisma 7 + MySQL 8 / MariaDB |
 | 缓存 | IORedis + Upstash Redis |
 | AI 引擎 | Deepseek (本地 Ollama / 官方 API) |
 | 依赖注入 | tsyringe |
@@ -94,7 +94,9 @@ Template Matcher -> Prompt Cache -> SQL Cache -> AI Generator -> Quality Enhance
 ### 安全与运维
 
 - **分布式限流**: Proxy (proxy.ts, 内存或 Upstash) + API Routes (Redis) 双层防护，按接口差异化配额（查询执行 10/min，元数据同步 5/hour）
-- **连接加密**: 数据源密码 AES 加密存储，密钥与数据分离（`encryption`）
+- **连接加密**: 数据源密码以既有 CryptoJS AES 口令格式加密存储。生产环境拒绝缺失的密钥，也拒绝仓库中的公开示例值和开发默认值；合法密钥的密文格式不变。更换密钥后旧密文无法解密，本次不包含重加密迁移
+- **业务规则**: `ENABLE_BUSINESS_RULES` 默认关闭。`prisma/seeds/business-rules.ts` 是虚构的「星河示例商行」教学数据，开启前必须替换
+- **SQL 校验**: 生成器只允许 SELECT / WITH。完整校验默认 `SQL_VALIDATOR_MODE=shadow`（记录但不拦截），`enforce` 才拒绝执行
 - **安全响应头**: X-Frame-Options / X-Content-Type-Options / XSS-Protection / Referrer-Policy 全覆盖
 - **审计日志**: 全链路操作记录 + 审计分析（`audit-logger` + `audit-analyzer`）
 - **构建范围隔离**: Turbopack 只解析项目根目录内的文件，不会扫描到系统目录
