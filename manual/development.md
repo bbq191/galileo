@@ -28,6 +28,10 @@
 | Redis | 6.0+ | 缓存 |
 | Ollama | 可选 | 本地 AI 模型 |
 
+业务规则种子 `prisma/seeds/business-rules.ts` 不在 `npm run db:seed` 里。它描述的是虚构零售机构「星河示例商行」（库 `example_shop`，表 `ex_shop_counter` / `ex_counter_visit`），`ENABLE_BUSINESS_RULES` 默认关闭。准备用于真实业务前，先替换其中的术语、库表和过滤条件。
+
+MariaDB 10.4 的账号示例不会带默认口令。`scripts/fix-auth-mariadb-10.4.sql` 被直接执行时会失败；真正的入口是 `scripts/fix-auth-mariadb-10.4.sh`，缺少操作者提供的配置就退出，并且拒绝通配主机和全库授权。
+
 ### 1.2 环境变量
 
 复制 `.env.example` 为 `.env`，配置以下关键项：

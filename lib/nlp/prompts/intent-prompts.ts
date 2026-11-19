@@ -15,7 +15,7 @@ export const INTENT_SYSTEM_PROMPT = `
 5. 识别是否需要跨表关联
 
 重要规则：
-- **表名格式**：只返回表名本身，不要包含数据库名（例如：返回 "tb_chatroom_relation" 而不是 "db_live.tb_chatroom_relation"）
+- **表名格式**：只返回表名本身，不要包含数据库名（例如：返回 "ex_shop_counter" 而不是 "example_shop.ex_shop_counter"）
 - 对于模糊的实体名称，提供多个可能的选项
 - 对于时间表达式（"最近一个月"、"今年"、"2025年"），标准化为相对时间（如 "2025_year", "last_30_days"）
 - 对于数字表达式（"TOP10"、"前5名"），提取为 LIMIT 条件
@@ -23,7 +23,7 @@ export const INTENT_SYSTEM_PROMPT = `
 - **聚合维度规则**：
   - 对于"按月"、"按年"等时间维度，使用 "month"、"year" 等语义标识
   - 对于"每个XXX"、"按XXX统计"、"各XXX"，识别 XXX 对应的字段作为 groupBy
-  - 例如："每个分类" → columns: ["classify_name"], groupBy: ["classify_name"]
+  - 例如："每个分类" → columns: ["aisle_name"], groupBy: ["aisle_name"]
   - 例如："每个用户" → columns: ["user_name"], groupBy: ["user_name"]
 - 始终返回标准的 JSON 格式
 
@@ -96,7 +96,7 @@ ${domainSections.join('\n\n')}
 
 **重要说明**：
 1. 表名格式为 "database.table_name"，但在返回的 JSON 中，你应该只返回表名部分（table_name），不要包含数据库名
-2. 例如：如果看到 "db_live.tb_chatroom_relation"，你应该返回 "tb_chatroom_relation"
+2. 例如：如果看到 "example_shop.ex_shop_counter"，你应该返回 "ex_shop_counter"
 3. 你必须从上述表名中选择，不要猜测或创造不存在的表名
 4. 如果用户查询与任何表都不相关，请返回空的 tables 数组
 5. 业务域信息可以帮助你更准确地识别用户查询涉及的领域
@@ -146,11 +146,11 @@ ${tablesContext}
   }
 }
 
-**示例1**：用户查询"查询2025年每月直播数量"
+**示例1**：用户查询"查询2025年每月柜台数量"
 {
   "type": "aggregate",
   "entities": {
-    "tables": ["tb_live_all_room"],
+    "tables": ["ex_shop_counter"],
     "columns": []  // 没有明确的字段名
   },
   "conditions": {
@@ -177,17 +177,17 @@ ${tablesContext}
   }
 }
 
-**示例3**：用户查询"统计每个分类的直播数量"
+**示例3**：用户查询"统计每个分类的柜台数量"
 {
   "type": "aggregate",
   "entities": {
-    "tables": ["tb_live_all_room"],
-    "columns": ["classify_name"]  // "每个分类"说明需要用分类字段分组
+    "tables": ["ex_shop_counter"],
+    "columns": ["aisle_name"]  // "每个分类"说明需要用分类字段分组
   },
   "aggregations": {
     "function": "COUNT",
     "column": "",  // COUNT(*) 不需要指定字段
-    "groupBy": ["classify_name"]  // 按分类分组
+    "groupBy": ["aisle_name"]  // 按分类分组
   }
 }
 

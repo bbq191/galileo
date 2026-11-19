@@ -57,7 +57,7 @@
   - 如果 `db push` 提示会丢失数据，**停下来检查**，不要加 `--accept-data-loss`
 - [ ] **【必须】首次部署创建管理员**：`npm run db:seed`。未设置 `ADMIN_INITIAL_PASSWORD` 时，**初始密码只在输出中出现一次**，立即保存
 - [ ] 其他账号：`npm run user:create -- <用户名> --role user`
-- [ ] 业务规则：`npm run db:seed:business-rules` 写入的是寿险 / 直播的示例数据，**开启 `ENABLE_BUSINESS_RULES` 前必须替换为实际业务**；不打算开启则不必执行
+- [ ] 业务规则：`npm run db:seed:business-rules` 写入的是虚构零售示例（星河示例商行），**开启 `ENABLE_BUSINESS_RULES` 前必须替换为实际业务**；不打算开启则不必执行
 
 ## 4. 上线前：构建、部署与网络
 

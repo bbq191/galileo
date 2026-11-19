@@ -345,7 +345,7 @@ enum SnapshotType {
 /// 用于将自然语言中的业务术语映射到具体的数据库表、列或条件
 model BusinessTermMapping {
   id                   Int       @id @default(autoincrement())
-  term                 String    @db.VarChar(100)              // 业务术语，如"寿险"、"观看时长"
+  term                 String    @db.VarChar(100)              // 业务术语，如"星河柜台"、"停留时长"
   description          String?   @db.Text                       // 术语描述
   category             String    @db.VarChar(50)               // 类别：domain(领域), metric(指标), dimension(维度), time(时间)
   targetType           String    @db.VarChar(20)               // 目标类型：table, column, condition
@@ -378,7 +378,7 @@ model ShardingPattern {
   id                   Int       @id @default(autoincrement())
   patternName          String    @db.VarChar(100) @unique      // 模式名称
   description          String?   @db.Text                       // 模式描述
-  baseTableName        String    @db.VarChar(100)              // 基表名称，如 tb_live_watch_detail
+  baseTableName        String    @db.VarChar(100)              // 基表名称，如 ex_counter_visit
   suffixPattern        String    @db.VarChar(50)               // 后缀模式，如 _{shard:hex:2}, _YYYYMM
   shardCount           Int                                      // 分表数量
   tableList            String    @db.Text                       // JSON 数组，完整的分表列表
@@ -473,7 +473,7 @@ model CommonFilter {
 }
 
 /// 聚合规则表
-/// 定义指标的聚合计算规则，如"观看时长需要求和"
+/// 定义指标的聚合计算规则，如"停留时长需要求和"
 model AggregationRule {
   id                   Int       @id @default(autoincrement())
   name                 String    @db.VarChar(100) @unique      // 规则名称

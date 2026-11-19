@@ -2,7 +2,7 @@
 /**
  * 业务规则示例数据（npm run db:seed:business-rules）
  *
- * 注意：以下为直播 / 寿险业务的示例，表名、字段与过滤条件需按实际业务替换。
+ * 注意：以下是虚构的「星河示例商行」零售示例（柜台、停留、到店）。表名、字段与过滤条件在开启 ENABLE_BUSINESS_RULES 前必须换成实际业务。
  * 可重复执行：有唯一约束的规则按名称跳过，业务术语按术语文本跳过已存在的条目。
  * 规则仅在 ENABLE_BUSINESS_RULES=true 时注入 SQL 生成，见 lib/business-rules/rules-context.ts。
  * 分表不在此维护：同步时自动识别为 TableShardGroup，见 lib/metadata/shard/shard-expander.ts。
@@ -26,28 +26,28 @@ async function seedBusinessRules() {
   const terms = await prisma.businessTermMapping.createMany({
     data: ([
       {
-        term: '寿险',
-        description: '中国人民人寿保险部门',
+        term: '星河柜台',
+        description: '星河示例商行的柜台分区',
         category: 'domain',
         targetType: 'condition',
-        targetTable: 'tb_live_all_room',
+        targetTable: 'ex_shop_counter',
         targetValue: JSON.stringify({
           type: 'subquery',
-          condition: "orgId IN (SELECT dept_id FROM openser.live_temporary_dept WHERE top_name = '中国人民人寿保险股份有限公司')"
+          condition: "org_code IN (SELECT dept_id FROM example_shop.ex_counter_directory WHERE top_name = '星河示例商行')"
         }),
         priority: 1,
         confidence: 0.95,
         usageCount: 0,
         isEnabled: true,
-        examples: JSON.stringify(['查询寿险部门的数据', '寿险直播间观看情况'])
+        examples: JSON.stringify(['查询星河柜台的数据', '星河柜台的停留情况'])
       },
       {
-        term: '观看时长',
-        description: '直播观看时长指标',
+        term: '停留时长',
+        description: '柜台停留时长指标',
         category: 'metric',
         targetType: 'column',
-        targetTable: 'tb_live_watch_detail',
-        targetColumn: 'watch_time',
+        targetTable: 'ex_counter_visit',
+        targetColumn: 'stay_seconds',
         targetValue: JSON.stringify({
           type: 'column',
           aggregation: 'SUM',
@@ -89,13 +89,13 @@ async function seedBusinessRules() {
       },
       {
         term: '活跃用户',
-        description: '过去7天有观看记录的用户',
+        description: '过去7天有到店记录的用户',
         category: 'dimension',
         targetType: 'condition',
-        targetTable: 'tb_live_watch_detail',
+        targetTable: 'ex_counter_visit',
         targetValue: JSON.stringify({
           type: 'subquery',
-          condition: "user_id IN (SELECT DISTINCT user_id FROM tb_live_watch_detail WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY))"
+          condition: "user_id IN (SELECT DISTINCT user_id FROM ex_counter_visit WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY))"
         }),
         priority: 4,
         confidence: 0.85,
@@ -122,11 +122,11 @@ async function seedBusinessRules() {
         usageCount: 0,
         avgExecutionTime: null,
         isEnabled: true,
-        semanticDescription: '适用于按时间范围聚合指标的查询，如"查询本月的总观看时长"',
+        semanticDescription: '适用于按时间范围聚合指标的查询，如"查询本月的总停留时长"',
         examples: JSON.stringify([
-          '查询本月的总观看时长',
-          '统计今天的直播间数量',
-          '本周的平均观看人数'
+          '查询本月的总停留时长',
+          '统计今天的柜台数量',
+          '本周的平均到店人数'
         ])
       },
       {
@@ -141,7 +141,7 @@ async function seedBusinessRules() {
         usageCount: 0,
         isEnabled: true,
         examples: JSON.stringify([
-          '查询观看时长最长的10个直播间',
+          '查询停留时长最长的10个柜台',
           '统计评论数最多的前5个用户'
         ])
       },
@@ -208,14 +208,14 @@ async function seedBusinessRules() {
         isEnabled: true
       },
       {
-        name: '寿险部门数据过滤',
-        description: '限定查询寿险部门的数据',
-        targetTable: 'tb_live_all_room',
-        filterCondition: "orgId IN (SELECT dept_id FROM openser.live_temporary_dept WHERE top_name = '中国人民人寿保险股份有限公司')",
+        name: '星河柜台数据过滤',
+        description: '限定查询星河柜台的数据',
+        targetTable: 'ex_shop_counter',
+        filterCondition: "org_code IN (SELECT dept_id FROM example_shop.ex_counter_directory WHERE top_name = '星河示例商行')",
         autoApply: false,
         priority: 2,
         isEnabled: true,
-        semanticKeywords: JSON.stringify(['寿险', '人保寿险', '寿险部门'])
+        semanticKeywords: JSON.stringify(['星河柜台', '星河示例', '示例商行'])
       }
     ]
   });
@@ -226,39 +226,39 @@ async function seedBusinessRules() {
     skipDuplicates: true,
     data: [
       {
-        name: '观看时长汇总',
-        metricName: '观看时长',
-        sourceTable: 'tb_live_watch_detail',
-        sourceColumn: 'watch_time',
+        name: '停留时长汇总',
+        metricName: '停留时长',
+        sourceTable: 'ex_counter_visit',
+        sourceColumn: 'stay_seconds',
         aggregationFunction: 'SUM',
         unit: '秒',
         isEnabled: true,
-        semanticDescription: '观看时长需要对所有记录求和'
+        semanticDescription: '停留时长需要对所有记录求和'
       },
       {
-        name: '平均观看时长',
-        metricName: '平均观看时长',
-        sourceTable: 'tb_live_watch_detail',
-        sourceColumn: 'watch_time',
+        name: '平均停留时长',
+        metricName: '平均停留时长',
+        sourceTable: 'ex_counter_visit',
+        sourceColumn: 'stay_seconds',
         aggregationFunction: 'AVG',
         unit: '秒',
         isEnabled: true
       },
       {
-        name: '观看人数统计',
-        metricName: '观看人数',
-        sourceTable: 'tb_live_watch_detail',
+        name: '到店人数统计',
+        metricName: '到店人数',
+        sourceTable: 'ex_counter_visit',
         sourceColumn: 'user_id',
         aggregationFunction: 'COUNT_DISTINCT',
         unit: '人',
         isEnabled: true,
-        semanticDescription: '观看人数需要对user_id去重计数'
+        semanticDescription: '到店人数需要对user_id去重计数'
       },
       {
-        name: '直播间数量',
-        metricName: '直播间数量',
-        sourceTable: 'tb_live_all_room',
-        sourceColumn: 'room_id',
+        name: '柜台数量',
+        metricName: '柜台数量',
+        sourceTable: 'ex_shop_counter',
+        sourceColumn: 'counter_id',
         aggregationFunction: 'COUNT_DISTINCT',
         unit: '个',
         isEnabled: true

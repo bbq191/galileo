@@ -137,14 +137,14 @@
 
 | 类别 | 技术 | 版本 | 用途 |
 |------|------|------|------|
-| **框架** | Next.js | 14.2 | Web 框架 + API 路由 |
+| **框架** | Next.js | 16 | Web 框架 + API 路由 |
 | **语言** | TypeScript | 5.7 | 类型安全 |
-| **ORM** | Prisma | 6.17 | 数据库访问 + Schema 管理 |
+| **ORM** | Prisma | 7 | 数据库访问 + Schema 管理 |
 | **缓存** | Redis | 6.0+ | 分布式缓存 + 速率限制 |
 | **AI** | Deepseek / Ollama | - | 自然语言处理 + SQL 生成 |
 | **DI** | tsyringe | 4.10 | 依赖注入框架 |
 | **日志** | Pino | 10.1 | 结构化日志 |
-| **UI** | React + DaisyUI | 18.3 | 前端界面 |
+| **UI** | React + DaisyUI | 19 | 前端界面 |
 
 ### 开发工具
 
@@ -202,7 +202,7 @@
 | `.env.example` | 环境变量模板 |
 | `next.config.mjs` | Next.js 配置 |
 | `tsconfig.json` | TypeScript 配置 |
-| `CLAUDE.md` | 项目开发规范 |
+| `manual/development.md` | 开发指南（环境、规范、调试） |
 
 ---
 

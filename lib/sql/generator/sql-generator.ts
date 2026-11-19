@@ -134,10 +134,10 @@ export class SQLGenerator {
             prompt += `2. 完全照抄这些名字，一个字都不要改\n`;
             prompt += `3. 使用格式：\\\`数据库名\\\`.\\\`表名\\\` （注意反引号）\n\n`;
             prompt += `**示例**：\n`;
-            prompt += `- 元数据给出：数据库=\`db_live\`, 表名=\`tb_live_all_room\`\n`;
-            prompt += `- 你必须写：\\\`db_live\\\`.\\\`tb_live_all_room\\\`\n`;
-            prompt += `- ❌ 不能写：\\\`available\\\`.\\\`tb_live_all_room\\\`\n`;
-            prompt += `- ❌ 不能写：\\\`db_live\\\`.\\\`db_live_all_room\\\`\n\n`;
+            prompt += `- 元数据给出：数据库=\`example_shop\`, 表名=\`ex_shop_counter\`\n`;
+            prompt += `- 你必须写：\\\`example_shop\\\`.\\\`ex_shop_counter\\\`\n`;
+            prompt += `- ❌ 不能写：\\\`available\\\`.\\\`ex_shop_counter\\\`\n`;
+            prompt += `- ❌ 不能写：\\\`example_shop\\\`.\\\`shop_counter_renamed\\\`\n\n`;
           }
 
           prompt += `## ✅ 现在请重新生成SQL，确保：\n`;
@@ -347,16 +347,16 @@ ${this.describeConditions(intent.conditions)}
 **注意**：如果用户查询是"统计总数"而没有明确的过滤条件，**不要添加WHERE子句**，直接使用 \`SELECT COUNT(*) FROM table\`
 
 ### 3. 表名格式
-- ✅ 正确：\`数据库名\`.\`表名\`（例如：\`db_live\`.\`tb_live_all_room\`）
-- ❌ 错误：\`数据库名.表名\`（例如：\`db_live.tb_live_all_room\`）
+- ✅ 正确：\`数据库名\`.\`表名\`（例如：\`example_shop\`.\`ex_shop_counter\`）
+- ❌ 错误：\`数据库名.表名\`（例如：\`example_shop.ex_shop_counter\`）
 
 ### 4. 表名完整性
-- ✅ 正确：使用元数据中提供的完整表名（如 \`tb_live_all_room\`）
-- ❌ 错误：修改表名（如将 \`tb_live_all_room\` 改成 \`db_live_all_room\`）
+- ✅ 正确：使用元数据中提供的完整表名（如 \`ex_shop_counter\`）
+- ❌ 错误：修改表名（如将 \`ex_shop_counter\` 改成 \`shop_counter_renamed\`）
 - ❌ 错误：修改表名前缀（如将 \`tb_\` 改成 \`db_\` 或 \`t_\`）
 
 ### 5. usedColumns 字段
-- ✅ 正确：只包含实际的字段名（如 ["live_id", "title"]）
+- ✅ 正确：只包含实际的字段名（如 ["counter_id", "title"]）
 - ❌ 错误：包含SQL函数名（如 ["COUNT", "SUM"]）
 - ℹ️ 提示：COUNT(*), SUM(field) 这些是聚合函数，不要放在 usedColumns 中
 
@@ -373,20 +373,20 @@ ${this.describeConditions(intent.conditions)}
 ## 💡 成功示例参考
 
 假设元数据提供了：
-- 数据库：\`db_live\`
-- 表名：\`tb_live_all_room\`
-- 字段：live_id, title, user_name 等
+- 数据库：\`example_shop\`
+- 表名：\`ex_shop_counter\`
+- 字段：counter_id, title, user_name 等
 
 ### 示例1：统计表的总记录数
-**用户查询**："请查询直播用户总量" 或 "统计表的数据"
+**用户查询**："请查询到店用户总量" 或 "统计表的数据"
 
 **✅ 正确的SQL**：
 \`\`\`json
 {
-  "sql": "SELECT COUNT(*) FROM \\\`db_live\\\`.\\\`tb_live_all_room\\\`",
-  "explanation": "统计tb_live_all_room表的总记录数",
+  "sql": "SELECT COUNT(*) FROM \\\`example_shop\\\`.\\\`ex_shop_counter\\\`",
+  "explanation": "统计ex_shop_counter表的总记录数",
   "confidence": 0.95,
-  "usedTables": ["tb_live_all_room"],
+  "usedTables": ["ex_shop_counter"],
   "usedColumns": [],
   "warnings": []
 }
@@ -394,29 +394,29 @@ ${this.describeConditions(intent.conditions)}
 
 **关键点**：
 - ✅ 没有WHERE子句（因为是统计总数）
-- ✅ 使用 \\\`db_live\\\`.\\\`tb_live_all_room\\\` 格式
+- ✅ 使用 \\\`example_shop\\\`.\\\`ex_shop_counter\\\` 格式
 - ✅ usedColumns 为空（COUNT(*)不是字段）
 - ✅ 子句顺序正确
 
 ### 示例2：带条件的查询
-**用户查询**："查询live_id大于100的记录数"
+**用户查询**："查询counter_id大于100的记录数"
 
 **✅ 正确的SQL**：
 \`\`\`json
 {
-  "sql": "SELECT COUNT(*) FROM \\\`db_live\\\`.\\\`tb_live_all_room\\\` WHERE live_id > 100",
-  "explanation": "统计live_id大于100的记录数",
+  "sql": "SELECT COUNT(*) FROM \\\`example_shop\\\`.\\\`ex_shop_counter\\\` WHERE counter_id > 100",
+  "explanation": "统计counter_id大于100的记录数",
   "confidence": 0.95,
-  "usedTables": ["tb_live_all_room"],
-  "usedColumns": ["live_id"],
+  "usedTables": ["ex_shop_counter"],
+  "usedColumns": ["counter_id"],
   "warnings": []
 }
 \`\`\`
 
 **关键点**：
-- ✅ WHERE条件完整：\`WHERE live_id > 100\`
+- ✅ WHERE条件完整：\`WHERE counter_id > 100\`
 - ✅ 子句顺序：FROM → WHERE
-- ✅ usedColumns 只包含 live_id（不包含COUNT）
+- ✅ usedColumns 只包含 counter_id（不包含COUNT）
 
 ### 示例3：带LIMIT的查询
 **用户查询**："查询前10条记录"
@@ -424,11 +424,11 @@ ${this.describeConditions(intent.conditions)}
 **✅ 正确的SQL**：
 \`\`\`json
 {
-  "sql": "SELECT * FROM \\\`db_live\\\`.\\\`tb_live_all_room\\\` ORDER BY live_id DESC LIMIT 10",
-  "explanation": "查询前10条记录，按live_id降序排列",
+  "sql": "SELECT * FROM \\\`example_shop\\\`.\\\`ex_shop_counter\\\` ORDER BY counter_id DESC LIMIT 10",
+  "explanation": "查询前10条记录，按counter_id降序排列",
   "confidence": 0.95,
-  "usedTables": ["tb_live_all_room"],
-  "usedColumns": ["live_id"],
+  "usedTables": ["ex_shop_counter"],
+  "usedColumns": ["counter_id"],
   "warnings": []
 }
 \`\`\`
@@ -438,17 +438,17 @@ ${this.describeConditions(intent.conditions)}
 - ❌ 不能写成：FROM → LIMIT → ORDER BY
 
 ### 示例4：按月统计（时间派生字段）
-**用户查询**："查询2025年每月直播数量"
+**用户查询**："查询2025年每月柜台数量"
 
-**元数据提供的字段**：starttime（时间字段）, live_id
+**元数据提供的字段**：starttime（时间字段）, counter_id
 
 **✅ 正确的SQL**：
 \`\`\`json
 {
-  "sql": "SELECT DATE_FORMAT(starttime, '%Y-%m') AS month, COUNT(*) AS count FROM \\\`db_live\\\`.\\\`tb_live_all_room\\\` WHERE YEAR(starttime) = 2025 GROUP BY month ORDER BY month ASC",
-  "explanation": "按月统计2025年的直播数量，使用DATE_FORMAT提取月份，使用YEAR函数过滤年份",
+  "sql": "SELECT DATE_FORMAT(starttime, '%Y-%m') AS month, COUNT(*) AS count FROM \\\`example_shop\\\`.\\\`ex_shop_counter\\\` WHERE YEAR(starttime) = 2025 GROUP BY month ORDER BY month ASC",
+  "explanation": "按月统计2025年的柜台数量，使用DATE_FORMAT提取月份，使用YEAR函数过滤年份",
   "confidence": 0.95,
-  "usedTables": ["tb_live_all_room"],
+  "usedTables": ["ex_shop_counter"],
   "usedColumns": ["starttime"],
   "warnings": []
 }
@@ -477,10 +477,10 @@ ${this.describeConditions(intent.conditions)}
 **✅ 正确的SQL**：
 \`\`\`json
 {
-  "sql": "SELECT COUNT(DISTINCT uid) AS user_count FROM \\\`db_live\\\`.\\\`tb_live_all_room\\\` WHERE starttime >= '2024-01-01' AND starttime < '2024-04-01'",
+  "sql": "SELECT COUNT(DISTINCT uid) AS user_count FROM \\\`example_shop\\\`.\\\`ex_shop_counter\\\` WHERE starttime >= '2024-01-01' AND starttime < '2024-04-01'",
   "explanation": "统计2024年1月到3月的不重复用户数",
   "confidence": 0.95,
-  "usedTables": ["tb_live_all_room"],
+  "usedTables": ["ex_shop_counter"],
   "usedColumns": ["uid", "starttime"],
   "warnings": []
 }

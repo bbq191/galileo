@@ -6,7 +6,7 @@
 // 1. 业务术语映射表 - 将业务术语映射到数据库实体
 model BusinessTermMapping {
   id          Int      @id @default(autoincrement())
-  term        String   @db.VarChar(100) // 业务术语，如 "寿险"
+  term        String   @db.VarChar(100) // 业务术语，如 "星河柜台"
   description String?  @db.Text          // 术语说明
   category    String   @db.VarChar(50)   // 分类：domain, metric, dimension, filter
 
@@ -38,10 +38,10 @@ model BusinessTermMapping {
 
 // 示例数据：
 // {
-//   term: "寿险",
+//   term: "星河柜台",
 //   category: "domain",
 //   targetType: "condition",
-//   targetValue: '{"orgId": {"in": ["SELECT dept_id FROM openser.live_temporary_dept WHERE top_name = \'中国人民人寿保险股份有限公司\'"]}}',
+//   targetValue: '{"org_code": {"in": ["SELECT dept_id FROM example_shop.ex_counter_directory WHERE top_name = \'星河示例商行\'"]}}',
 //   priority: 1
 // }
 
@@ -52,12 +52,12 @@ model ShardingPattern {
   description     String?  @db.Text
 
   // 分表规则
-  baseTableName   String   @map("base_table_name") @db.VarChar(100) // 如 "tb_live_watch_detail"
+  baseTableName   String   @map("base_table_name") @db.VarChar(100) // 如 "ex_counter_visit"
   suffixPattern   String   @map("suffix_pattern") @db.VarChar(50)   // 如 "_{shard:hex:2}" 或 "_{shard:num:0-9}"
   shardCount      Int      @map("shard_count")     // 分表数量
 
   // 自动生成分表列表（JSON格式）
-  // ["tb_live_watch_detail_00", "tb_live_watch_detail_01", ...]
+  // ["ex_counter_visit_00", "ex_counter_visit_01", ...]
   tableList       String   @map("table_list") @db.LongText
 
   // 合并策略
@@ -86,12 +86,12 @@ model ShardingPattern {
 // 示例数据：
 // {
 //   patternName: "live_watch_detail_sharding",
-//   baseTableName: "tb_live_watch_detail",
+//   baseTableName: "ex_counter_visit",
 //   suffixPattern: "_{shard:hex:2}",
 //   shardCount: 256,
-//   tableList: '["tb_live_watch_detail_00", ..., "tb_live_watch_detail_ff"]',
+//   tableList: '["ex_counter_visit_00", ..., "ex_counter_visit_ff"]',
 //   mergeStrategy: "UNION_ALL",
-//   semanticDescription: "观看时长明细数据按照live_id进行哈希分表"
+//   semanticDescription: "停留时长明细数据按照counter_id进行哈希分表"
 // }
 
 // 3. 查询模板库 - Few-shot 示例
@@ -136,12 +136,12 @@ model QueryTemplate {
 
 // 示例数据：
 // {
-//   name: "life_insurance_watch_time_top10",
-//   naturalLanguage: "寿险观看时长top10",
+//   name: "example_shop_stay_seconds_top10",
+//   naturalLanguage: "星河柜台停留时长top10",
 //   expectedSQL: "SELECT ... (完整的SQL)",
 //   category: "top_n",
-//   tags: '["分表", "TOP10", "跨库", "UNION_ALL", "寿险"]',
-//   involvedTables: '["tb_live_all_room", "tb_live_stat_total_*", "tb_live_watch_detail_*"]',
+//   tags: '["分表", "TOP10", "跨库", "UNION_ALL", "星河柜台"]',
+//   involvedTables: '["ex_shop_counter", "ex_visit_stat_*", "ex_counter_visit_*"]',
 //   complexityScore: 9
 // }
 
@@ -178,7 +178,7 @@ model CommonFilter {
 // 示例数据：
 // {
 //   name: "exclude_system_users",
-//   applicableTables: '["tb_live_all_room"]',
+//   applicableTables: '["ex_shop_counter"]',
 //   filterType: "exclusion_list",
 //   filterCondition: "uid NOT IN ('1463694780738129920', '1608799111031640064', ...)",
 //   autoApply: true
@@ -187,7 +187,7 @@ model CommonFilter {
 // 5. 聚合计算规则
 model AggregationRule {
   id              Int      @id @default(autoincrement())
-  metricName      String   @unique @map("metric_name") @db.VarChar(100) // 如 "观看时长"
+  metricName      String   @unique @map("metric_name") @db.VarChar(100) // 如 "停留时长"
   description     String?  @db.Text
 
   // 数据源
@@ -219,9 +219,9 @@ model AggregationRule {
 
 // 示例数据：
 // {
-//   metricName: "观看时长",
-//   sourceTable: "tb_live_watch_detail",
-//   sourceColumn: "watch_time",
+//   metricName: "停留时长",
+//   sourceTable: "ex_counter_visit",
+//   sourceColumn: "stay_seconds",
 //   aggregateFunc: "SUM",
 //   unit: "秒"
 // }

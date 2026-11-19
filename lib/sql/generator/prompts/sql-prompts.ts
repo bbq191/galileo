@@ -46,25 +46,25 @@ SELECT COUNT(*) FROM \`db\`.\`table\` WHERE id > 10 ORDER BY id LIMIT 10
 **❌ 错误格式**：\`database_name.table_name\` （整体用反引号包裹）
 
 **实际示例**：
-- ✅ 正确：\`SELECT COUNT(*) FROM \\\`db_live\\\`.\\\`tb_live_all_room\\\`\`
-- ❌ 错误：\`SELECT COUNT(*) FROM \\\`db_live.tb_live_all_room\\\`\`
+- ✅ 正确：\`SELECT COUNT(*) FROM \\\`example_shop\\\`.\\\`ex_shop_counter\\\`\`
+- ❌ 错误：\`SELECT COUNT(*) FROM \\\`example_shop.ex_shop_counter\\\`\`
 
 ### ❗ RULE 4: 严格使用元数据中的表名（一字不改）
 **元数据提供的表名是什么，你就必须使用什么**
 
 **❌ 绝对禁止修改表名**：
-- 元数据给出：\`tb_live_all_room\` → 必须使用 \`tb_live_all_room\`
-- ❌ 不能改成：\`db_live_all_room\` （修改了前缀）
-- ❌ 不能改成：\`live_all_room\` （删除了前缀）
-- ❌ 不能改成：\`t_live_all_room\` （修改了前缀）
+- 元数据给出：\`ex_shop_counter\` → 必须使用 \`ex_shop_counter\`
+- ❌ 不能改成：\`shop_counter_renamed\` （修改了前缀）
+- ❌ 不能改成：\`shop_counter\` （删除了前缀）
+- ❌ 不能改成：\`t_shop_counter\` （修改了前缀）
 
 **数据库名也是同理**：
-- 元数据给出：数据库名是 \`db_live\`
+- 元数据给出：数据库名是 \`example_shop\`
 - ❌ 不能使用：\`available\`、\`main\`、\`default\` 等臆想的数据库名
 
 ### ❗ RULE 5: usedColumns 不包含SQL函数
-**✅ 正确**：\`"usedColumns": ["live_id", "title", "user_name"]\`
-**❌ 错误**：\`"usedColumns": ["COUNT", "SUM", "live_id"]\`
+**✅ 正确**：\`"usedColumns": ["counter_id", "title", "user_name"]\`
+**❌ 错误**：\`"usedColumns": ["COUNT", "SUM", "counter_id"]\`
 
 COUNT、SUM、AVG、MAX、MIN 是SQL函数，不是字段名！
 
@@ -300,17 +300,17 @@ export const SHARDING_TABLE_PROMPT_ADDITION = `
 
 示例：
 \`\`\`sql
-SELECT live_id, SUM(watch_time) as total_watch_time
+SELECT counter_id, SUM(stay_seconds) as total_stay_seconds
 FROM (
-  SELECT live_id, watch_time FROM \`db_stat\`.\`tb_live_watch_detail_00\`
+  SELECT counter_id, stay_seconds FROM \`example_shop\`.\`ex_counter_visit_00\`
   UNION ALL
-  SELECT live_id, watch_time FROM \`db_stat\`.\`tb_live_watch_detail_01\`
+  SELECT counter_id, stay_seconds FROM \`example_shop\`.\`ex_counter_visit_01\`
   UNION ALL
   -- ... 重复所有分表 ...
-  SELECT live_id, watch_time FROM \`db_stat\`.\`tb_live_watch_detail_ff\`
+  SELECT counter_id, stay_seconds FROM \`example_shop\`.\`ex_counter_visit_ff\`
 ) as sharded_data
-GROUP BY live_id
-ORDER BY total_watch_time DESC
+GROUP BY counter_id
+ORDER BY total_stay_seconds DESC
 LIMIT 10;
 \`\`\`
 
@@ -323,16 +323,16 @@ LIMIT 10;
 
 **先在分表内聚合，再合并**（推荐）：
 \`\`\`sql
-SELECT live_id, SUM(subtotal) as total_watch_time
+SELECT counter_id, SUM(subtotal) as total_stay_seconds
 FROM (
-  SELECT live_id, SUM(watch_time) as subtotal
-  FROM \`db_stat\`.\`tb_live_watch_detail_00\` GROUP BY live_id
+  SELECT counter_id, SUM(stay_seconds) as subtotal
+  FROM \`example_shop\`.\`ex_counter_visit_00\` GROUP BY counter_id
   UNION ALL
-  SELECT live_id, SUM(watch_time) as subtotal
-  FROM \`db_stat\`.\`tb_live_watch_detail_01\` GROUP BY live_id
+  SELECT counter_id, SUM(stay_seconds) as subtotal
+  FROM \`example_shop\`.\`ex_counter_visit_01\` GROUP BY counter_id
   -- ... 所有分表 ...
 ) as grouped_shards
-GROUP BY live_id;
+GROUP BY counter_id;
 \`\`\`
 
 优点：减少数据传输量，提高性能
@@ -343,14 +343,14 @@ GROUP BY live_id;
 \`\`\`sql
 SELECT
   main.user_name,
-  sharded.total_watch_time
-FROM \`db_live\`.\`tb_users\` main
+  sharded.total_stay_seconds
+FROM \`example_shop\`.\`ex_shop_staff\` main
 LEFT JOIN (
-  SELECT user_id, SUM(watch_time) as total_watch_time
+  SELECT user_id, SUM(stay_seconds) as total_stay_seconds
   FROM (
-    SELECT user_id, watch_time FROM \`db_stat\`.\`tb_watch_00\`
+    SELECT user_id, stay_seconds FROM \`example_shop\`.\`ex_visit_00\`
     UNION ALL
-    SELECT user_id, watch_time FROM \`db_stat\`.\`tb_watch_01\`
+    SELECT user_id, stay_seconds FROM \`example_shop\`.\`ex_visit_01\`
     -- ... 所有分表 ...
   ) as all_shards
   GROUP BY user_id
@@ -518,7 +518,7 @@ export function buildDomainContextSection(domainInference?: {
 
 **业务域约束**:
 - 当有多个语义相似的表时，必须选择与业务域匹配的表
-- 例如：如果查询属于"直播业务"域，应优先使用 live_* 表而非 sys_* 表
+- 例如：如果查询属于"示例零售"域，应优先使用 ex_* 表而非 sys_* 表
 - 业务域匹配度会直接影响 SQL 生成的准确性
 `.trim();
 }
