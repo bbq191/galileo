@@ -315,7 +315,7 @@ describe('QueryOrchestrator - 业务规则', () => {
   const rules = {
     promptSection: '## 业务规则和约定',
     digest: 'd1',
-    applied: { terms: ['观看时长'], filters: [], aggregations: [], templates: [] },
+    applied: { terms: ['停留时长'], filters: [], aggregations: [], templates: [] },
     appliedIds: { termIds: [1], templateIds: [], filterIds: [], aggregationIds: [] },
   };
 
@@ -342,9 +342,9 @@ describe('QueryOrchestrator - 业务规则', () => {
     buildBusinessRulesContext.mockResolvedValue(rules);
     const { orchestrator, deps } = createOrchestrator();
 
-    const result = await orchestrator.processNaturalLanguageQuery('统计观看时长', { explainOnly: true });
+    const result = await orchestrator.processNaturalLanguageQuery('统计停留时长', { explainOnly: true });
 
-    expect(buildBusinessRulesContext).toHaveBeenCalledWith(expect.anything(), '统计观看时长', expect.anything());
+    expect(buildBusinessRulesContext).toHaveBeenCalledWith(expect.anything(), '统计停留时长', expect.anything());
     expect(deps.sqlGenerator.generate).toHaveBeenCalledWith(expect.anything(), expect.anything(), {
       promptAppendix: '## 业务规则和约定',
       promptAppendixDigest: 'd1',
