@@ -4,6 +4,12 @@
  */
 
 import CryptoJS from 'crypto-js';
+import {
+  assertProductionEncryptionKey,
+  PUBLIC_ENCRYPTION_KEY_VALUES,
+} from '@/lib/security/encryption-key-policy';
+
+const DEV_FALLBACK_KEY = PUBLIC_ENCRYPTION_KEY_VALUES[0];
 
 /**
  * 加密密钥（从环境变量获取）
@@ -11,17 +17,14 @@ import CryptoJS from 'crypto-js';
  */
 const getEncryptionKey = (): string => {
   const key = process.env.DATABASE_ENCRYPTION_KEY;
+  if (process.env.NODE_ENV === 'production') {
+    return assertProductionEncryptionKey(key, 'DATABASE_ENCRYPTION_KEY');
+  }
   if (!key) {
-    // 开发环境使用默认密钥（生产环境必须更换）
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error(
-        'DATABASE_ENCRYPTION_KEY environment variable is required in production'
-      );
-    }
     console.warn(
       '⚠️  警告: 未设置 DATABASE_ENCRYPTION_KEY，使用默认密钥（仅供开发）'
     );
-    return 'galileo-default-encryption-key-change-in-production';
+    return DEV_FALLBACK_KEY;
   }
   return key;
 };
@@ -44,6 +47,9 @@ export function encryptPassword(password: string): string {
     const encrypted = CryptoJS.AES.encrypt(password, key).toString();
     return encrypted;
   } catch (error) {
+    if (error instanceof Error && error.message.includes('DATABASE_ENCRYPTION_KEY')) {
+      throw error;
+    }
     console.error('密码加密失败:', error);
     throw new Error('Failed to encrypt password');
   }
@@ -69,6 +75,9 @@ export function decryptPassword(encryptedPassword: string): string {
 
     return password;
   } catch (error) {
+    if (error instanceof Error && error.message.includes('DATABASE_ENCRYPTION_KEY')) {
+      throw error;
+    }
     console.error('密码解密失败:', error);
     throw new Error('Failed to decrypt password');
   }
