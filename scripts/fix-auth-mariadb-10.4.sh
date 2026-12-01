@@ -63,7 +63,11 @@ case "$GALILEO_DB_PASSWORD" in
 esac
 
 [[ -f "$GALILEO_MYSQL_DEFAULTS_FILE" ]] || fail "defaults 文件不存在"
-mode=$(stat -c '%a' "$GALILEO_MYSQL_DEFAULTS_FILE")
+
+# 不用 GNU stat -c（BSD/macOS 上不可用），改用仓库已依赖的 node 读取权限位。
+command -v node >/dev/null 2>&1 || fail "未找到 node，未做任何授权"
+mode=$(node -e 'const fs = require("fs"); process.stdout.write((fs.statSync(process.argv[1]).mode & 0o777).toString(8))' "$GALILEO_MYSQL_DEFAULTS_FILE") \
+  || fail "无法读取 defaults 文件权限，未做任何授权"
 [[ "$mode" == "600" || "$mode" == "400" ]] || fail "defaults 文件权限必须是 600 或 400"
 
 command -v mysql >/dev/null 2>&1 || fail "未找到 mysql 客户端，未做任何授权"
