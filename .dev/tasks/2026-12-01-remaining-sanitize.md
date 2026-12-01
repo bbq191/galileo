@@ -2,10 +2,10 @@
 
 - Task ID: 2026-12-01-remaining-sanitize
 - 负责 bot: galileo
-- 状态: pending
+- 状态: accepted
 - 执行方: box-agent
 - 分支: feat/remaining-sanitize（从最新 origin/main 切出）
-- 更新时间: 2026-12-01T09:44+08:00
+- 更新时间: 2026-12-01T10:10:27+08:00
 - 引用: 2026-11-19-generalize-sanitize
 
 ## 需求原文
