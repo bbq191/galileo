@@ -30,6 +30,20 @@ const getEncryptionKey = (): string => {
 };
 
 /**
+ * 空串不加密，直接保存为空字符串。但生产环境仍要先校验密钥，
+ * 不能因为输入是空串就跳过对缺失或公开示例密钥的拒绝。
+ * 非生产环境保持原来的行为：空串直接返回，不读取也不警告密钥。
+ */
+const assertKeyForEmptySecret = (): void => {
+  if (process.env.NODE_ENV === 'production') {
+    assertProductionEncryptionKey(
+      process.env.DATABASE_ENCRYPTION_KEY,
+      'DATABASE_ENCRYPTION_KEY'
+    );
+  }
+};
+
+/**
  * 加密密码
  *
  * 空密码（如本地开发库的无密码账号）原样保存为空字符串：解密结果为空字符串时
@@ -40,6 +54,7 @@ const getEncryptionKey = (): string => {
  */
 export function encryptPassword(password: string): string {
   if (password === '') {
+    assertKeyForEmptySecret();
     return '';
   }
   try {
@@ -62,6 +77,7 @@ export function encryptPassword(password: string): string {
  */
 export function decryptPassword(encryptedPassword: string): string {
   if (encryptedPassword === '') {
+    assertKeyForEmptySecret();
     return '';
   }
   try {

@@ -1,25 +1,27 @@
 # 依赖许可证事实清单
 
-本文件只记录 `package-lock.json` 解析出的依赖在已安装包的 `package.json` 里声明的 `license` 字段。
+本文件按当前 `package-lock.json` 与当前环境的安装结果列出依赖声明的 `license`。
+已安装的包读取其 `package.json` 的 `license` 字段（旧式 `licenses` 数组也按声明计）；当前环境没有装上的可选包改用
+`package-lock.json` 里的 `license` 字段；两边都没有可用声明时才记为「未知」。
 它不是 Galileo 的项目许可证，不授予任何开源许可，也不表示这些许可证彼此兼容或可以发布。
-字段缺失时记为「未知」。当前平台没有装上的可选包单独注明。
 
-依赖条目：1153。有 integrity 字段的 lockfile 包在安装前已核对为齐全；`npm ci` 会按这些哈希安装。
-这不等于签名来源证明。
+依赖条目：1153（`package-lock.json` 中的 `node_modules` 条目）。当前环境已安装 1058 个，未安装 95 个。
+其中 1153 个条目带 integrity 字段；`npm ci` 会按这些哈希安装，这不等于签名来源证明。
 
 ## 按声明分组
 
 | 声明 | 数量 |
 | --- | ---: |
-| MIT | 822 |
-| Apache-2.0 | 103 |
-| 未知 | 93 |
+| MIT | 892 |
+| Apache-2.0 | 114 |
 | ISC | 69 |
 | BSD-3-Clause | 21 |
 | BSD-2-Clause | 13 |
+| LGPL-3.0-or-later | 10 |
 | BlueOak-1.0.0 | 9 |
 | Unlicense | 4 |
 | (MIT OR CC0-1.0) | 3 |
+| Apache-2.0 AND LGPL-3.0-or-later | 3 |
 | 0BSD | 2 |
 | CC0-1.0 | 2 |
 | (MIT AND BSD-3-Clause) | 1 |
@@ -29,7 +31,6 @@
 | CC-BY-4.0 | 1 |
 | EPL-2.0 | 1 |
 | LGPL-2.1-or-later | 1 |
-| LGPL-3.0-or-later | 1 |
 | MIT and ISC | 1 |
 | MIT-0 | 1 |
 | MPL-2.0 | 1 |
@@ -60,7 +61,18 @@
 | `@humanfs/types` | 0.15.0 | Apache-2.0 |  |
 | `@humanwhocodes/module-importer` | 1.0.1 | Apache-2.0 |  |
 | `@humanwhocodes/retry` | 0.4.3 | Apache-2.0 |  |
+| `@img/sharp-darwin-arm64` | 0.35.5 | Apache-2.0 | 当前平台未安装 |
+| `@img/sharp-darwin-x64` | 0.35.5 | Apache-2.0 | 当前平台未安装 |
+| `@img/sharp-freebsd-wasm32` | 0.35.5 | Apache-2.0 | 当前平台未安装 |
+| `@img/sharp-linux-arm` | 0.35.5 | Apache-2.0 | 当前平台未安装 |
+| `@img/sharp-linux-arm64` | 0.35.5 | Apache-2.0 | 当前平台未安装 |
+| `@img/sharp-linux-ppc64` | 0.35.5 | Apache-2.0 | 当前平台未安装 |
+| `@img/sharp-linux-riscv64` | 0.35.5 | Apache-2.0 | 当前平台未安装 |
+| `@img/sharp-linux-s390x` | 0.35.5 | Apache-2.0 | 当前平台未安装 |
 | `@img/sharp-linux-x64` | 0.35.5 | Apache-2.0 |  |
+| `@img/sharp-linuxmusl-arm64` | 0.35.5 | Apache-2.0 | 当前平台未安装 |
+| `@img/sharp-linuxmusl-x64` | 0.35.5 | Apache-2.0 | 当前平台未安装 |
+| `@img/sharp-webcontainers-wasm32` | 0.35.5 | Apache-2.0 | 当前平台未安装 |
 | `@prisma/adapter-mariadb` | 7.10.1 | Apache-2.0 |  |
 | `@prisma/client` | 7.10.1 | Apache-2.0 |  |
 | `@prisma/client-runtime-utils` | 7.10.1 | Apache-2.0 |  |
@@ -150,7 +162,10 @@
 | `ts-toolbelt` | 9.6.0 | Apache-2.0 |  |
 | `typescript` | 5.9.3 | Apache-2.0 |  |
 | `xml-name-validator` | 5.0.0 | Apache-2.0 |  |
-| `@img/sharp-wasm32` | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later AND MIT |  |
+| `@img/sharp-win32-arm64` | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | 当前平台未安装 |
+| `@img/sharp-win32-ia32` | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | 当前平台未安装 |
+| `@img/sharp-win32-x64` | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | 当前平台未安装 |
+| `@img/sharp-wasm32` | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later AND MIT | 当前平台未安装 |
 | `apg-lite` | 1.0.5 | BSD-2-Clause |  |
 | `damerau-levenshtein` | 1.0.8 | BSD-2-Clause |  |
 | `dotenv` | 17.4.2 | BSD-2-Clause |  |
@@ -268,7 +283,16 @@
 | `yaml` | 2.9.1 | ISC |  |
 | `yargs-parser` | 21.1.1 | ISC |  |
 | `mariadb` | 3.5.4 | LGPL-2.1-or-later |  |
+| `@img/sharp-libvips-darwin-arm64` | 1.3.4 | LGPL-3.0-or-later | 当前平台未安装 |
+| `@img/sharp-libvips-darwin-x64` | 1.3.4 | LGPL-3.0-or-later | 当前平台未安装 |
+| `@img/sharp-libvips-linux-arm` | 1.3.4 | LGPL-3.0-or-later | 当前平台未安装 |
+| `@img/sharp-libvips-linux-arm64` | 1.3.4 | LGPL-3.0-or-later | 当前平台未安装 |
+| `@img/sharp-libvips-linux-ppc64` | 1.3.4 | LGPL-3.0-or-later | 当前平台未安装 |
+| `@img/sharp-libvips-linux-riscv64` | 1.3.4 | LGPL-3.0-or-later | 当前平台未安装 |
+| `@img/sharp-libvips-linux-s390x` | 1.3.4 | LGPL-3.0-or-later | 当前平台未安装 |
 | `@img/sharp-libvips-linux-x64` | 1.3.4 | LGPL-3.0-or-later |  |
+| `@img/sharp-libvips-linuxmusl-arm64` | 1.3.4 | LGPL-3.0-or-later | 当前平台未安装 |
+| `@img/sharp-libvips-linuxmusl-x64` | 1.3.4 | LGPL-3.0-or-later | 当前平台未安装 |
 | `@alloc/quick-lru` | 5.2.0 | MIT |  |
 | `@asamuzakjp/css-color` | 3.2.0 | MIT |  |
 | `@babel/code-frame` | 7.29.7 | MIT |  |
@@ -314,12 +338,40 @@
 | `@csstools/css-color-parser` | 3.1.0 | MIT |  |
 | `@csstools/css-parser-algorithms` | 3.0.5 | MIT |  |
 | `@csstools/css-tokenizer` | 3.0.4 | MIT |  |
+| `@emnapi/core` | 1.10.0 | MIT | 当前平台未安装 |
+| `@emnapi/runtime` | 1.10.0 | MIT | 当前平台未安装 |
+| `@emnapi/wasi-threads` | 1.2.1 | MIT | 当前平台未安装 |
 | `@epic-web/invariant` | 1.0.0 | MIT |  |
+| `@esbuild/aix-ppc64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/android-arm` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/android-arm64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/android-x64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/darwin-arm64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/darwin-x64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/freebsd-arm64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/freebsd-x64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/linux-arm` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/linux-arm64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/linux-ia32` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/linux-loong64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/linux-mips64el` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/linux-ppc64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/linux-riscv64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/linux-s390x` | 0.25.12 | MIT | 当前平台未安装 |
 | `@esbuild/linux-x64` | 0.25.12 | MIT |  |
+| `@esbuild/netbsd-arm64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/netbsd-x64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/openbsd-arm64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/openbsd-x64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/openharmony-arm64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/sunos-x64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/win32-arm64` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/win32-ia32` | 0.25.12 | MIT | 当前平台未安装 |
+| `@esbuild/win32-x64` | 0.25.12 | MIT | 当前平台未安装 |
 | `@eslint-community/eslint-utils` | 4.9.1 | MIT |  |
 | `@eslint-community/regexpp` | 4.12.2 | MIT |  |
 | `@img/colour` | 1.1.0 | MIT |  |
-| `@img/sharp-wasm32/node_modules/@emnapi/runtime` | 1.11.3 | MIT |  |
+| `@img/sharp-wasm32/node_modules/@emnapi/runtime` | 1.11.3 | MIT | 当前平台未安装 |
 | `@ioredis/commands` | 1.4.0 | MIT |  |
 | `@isaacs/cliui/node_modules/ansi-regex` | 6.4.0 | MIT |  |
 | `@isaacs/cliui/node_modules/strip-ansi` | 7.2.0 | MIT |  |
@@ -359,16 +411,35 @@
 | `@jridgewell/trace-mapping` | 0.3.31 | MIT |  |
 | `@keyv/bigmap` | 1.3.1 | MIT |  |
 | `@keyv/serialize` | 1.1.1 | MIT |  |
+| `@napi-rs/wasm-runtime` | 1.2.5 | MIT | 当前平台未安装 |
 | `@next/env` | 16.4.2 | MIT |  |
 | `@next/eslint-plugin-next` | 16.4.2 | MIT |  |
 | `@next/eslint-plugin-next/node_modules/fast-glob` | 3.3.1 | MIT |  |
+| `@next/swc-darwin-arm64` | 16.4.2 | MIT | 当前平台未安装 |
+| `@next/swc-darwin-x64` | 16.4.2 | MIT | 当前平台未安装 |
+| `@next/swc-linux-arm64-gnu` | 16.4.2 | MIT | 当前平台未安装 |
+| `@next/swc-linux-arm64-musl` | 16.4.2 | MIT | 当前平台未安装 |
 | `@next/swc-linux-x64-gnu` | 16.4.2 | MIT |  |
+| `@next/swc-linux-x64-musl` | 16.4.2 | MIT | 当前平台未安装 |
+| `@next/swc-win32-arm64-msvc` | 16.4.2 | MIT | 当前平台未安装 |
+| `@next/swc-win32-x64-msvc` | 16.4.2 | MIT | 当前平台未安装 |
 | `@nodelib/fs.scandir` | 2.1.5 | MIT |  |
 | `@nodelib/fs.stat` | 2.0.5 | MIT |  |
 | `@nodelib/fs.walk` | 1.2.8 | MIT |  |
 | `@nolyfill/is-core-module` | 1.0.39 | MIT |  |
 | `@parcel/watcher` | 2.6.0 | MIT |  |
+| `@parcel/watcher-android-arm64` | 2.6.0 | MIT | 当前平台未安装 |
+| `@parcel/watcher-darwin-arm64` | 2.6.0 | MIT | 当前平台未安装 |
+| `@parcel/watcher-darwin-x64` | 2.6.0 | MIT | 当前平台未安装 |
+| `@parcel/watcher-freebsd-x64` | 2.6.0 | MIT | 当前平台未安装 |
+| `@parcel/watcher-linux-arm-glibc` | 2.6.0 | MIT | 当前平台未安装 |
+| `@parcel/watcher-linux-arm-musl` | 2.6.0 | MIT | 当前平台未安装 |
+| `@parcel/watcher-linux-arm64-glibc` | 2.6.0 | MIT | 当前平台未安装 |
+| `@parcel/watcher-linux-arm64-musl` | 2.6.0 | MIT | 当前平台未安装 |
 | `@parcel/watcher-linux-x64-glibc` | 2.6.0 | MIT |  |
+| `@parcel/watcher-linux-x64-musl` | 2.6.0 | MIT | 当前平台未安装 |
+| `@parcel/watcher-win32-arm64` | 2.6.0 | MIT | 当前平台未安装 |
+| `@parcel/watcher-win32-x64` | 2.6.0 | MIT | 当前平台未安装 |
 | `@parcel/watcher/node_modules/node-addon-api` | 7.1.1 | MIT |  |
 | `@parcel/watcher/node_modules/picomatch` | 4.0.7 | MIT |  |
 | `@pinojs/redact` | 0.4.0 | MIT |  |
@@ -401,6 +472,7 @@
 | `@testing-library/dom/node_modules/ansi-styles` | 5.2.0 | MIT |  |
 | `@testing-library/dom/node_modules/pretty-format` | 27.5.1 | MIT |  |
 | `@testing-library/react` | 16.3.3 | MIT |  |
+| `@tybys/wasm-util` | 0.10.4 | MIT | 当前平台未安装 |
 | `@types/aria-query` | 5.0.4 | MIT |  |
 | `@types/babel__core` | 7.20.5 | MIT |  |
 | `@types/babel__generator` | 7.27.0 | MIT |  |
@@ -477,7 +549,28 @@
 | `@typescript-eslint/typescript-estree` | 8.72.0 | MIT |  |
 | `@typescript-eslint/utils` | 8.72.0 | MIT |  |
 | `@typescript-eslint/visitor-keys` | 8.72.0 | MIT |  |
+| `@unrs/resolver-binding-android-arm-eabi` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-android-arm64` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-darwin-arm64` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-darwin-x64` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-freebsd-x64` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-linux-arm-gnueabihf` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-linux-arm-musleabihf` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-linux-arm64-gnu` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-linux-arm64-musl` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-linux-loong64-gnu` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-linux-loong64-musl` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-linux-ppc64-gnu` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-linux-riscv64-gnu` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-linux-riscv64-musl` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-linux-s390x-gnu` | 1.12.2 | MIT | 当前平台未安装 |
 | `@unrs/resolver-binding-linux-x64-gnu` | 1.12.2 | MIT |  |
+| `@unrs/resolver-binding-linux-x64-musl` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-openharmony-arm64` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-wasm32-wasi` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-win32-arm64-msvc` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-win32-ia32-msvc` | 1.12.2 | MIT | 当前平台未安装 |
+| `@unrs/resolver-binding-win32-x64-msvc` | 1.12.2 | MIT | 当前平台未安装 |
 | `@upstash/core-analytics` | 0.0.10 | MIT |  |
 | `@upstash/ratelimit` | 2.0.7 | MIT |  |
 | `@upstash/redis` | 1.35.6 | MIT |  |
@@ -669,6 +762,7 @@
 | `format` | 0.2.2 | MIT |  |
 | `formdata-node` | 6.0.3 | MIT |  |
 | `fraction.js` | 5.3.4 | MIT |  |
+| `fsevents` | 2.3.3 | MIT | 当前平台未安装 |
 | `function-bind` | 1.1.2 | MIT |  |
 | `function.prototype.name` | 1.1.8 | MIT |  |
 | `functions-have-names` | 1.2.3 | MIT |  |
@@ -1099,96 +1193,3 @@
 | `postgres` | 3.4.7 | Unlicense |  |
 | `robust-predicates` | 3.0.3 | Unlicense |  |
 | `zenscroll` | 4.0.2 | Unlicense |  |
-| `@emnapi/core` | 1.10.0 | 未知 | 当前平台未安装 |
-| `@emnapi/runtime` | 1.10.0 | 未知 | 当前平台未安装 |
-| `@emnapi/wasi-threads` | 1.2.1 | 未知 | 当前平台未安装 |
-| `@esbuild/aix-ppc64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/android-arm` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/android-arm64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/android-x64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/darwin-arm64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/darwin-x64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/freebsd-arm64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/freebsd-x64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/linux-arm` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/linux-arm64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/linux-ia32` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/linux-loong64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/linux-mips64el` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/linux-ppc64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/linux-riscv64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/linux-s390x` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/netbsd-arm64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/netbsd-x64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/openbsd-arm64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/openbsd-x64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/openharmony-arm64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/sunos-x64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/win32-arm64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/win32-ia32` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@esbuild/win32-x64` | 0.25.12 | 未知 | 当前平台未安装 |
-| `@img/sharp-darwin-arm64` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-darwin-x64` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-freebsd-wasm32` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-libvips-darwin-arm64` | 1.3.4 | 未知 | 当前平台未安装 |
-| `@img/sharp-libvips-darwin-x64` | 1.3.4 | 未知 | 当前平台未安装 |
-| `@img/sharp-libvips-linux-arm` | 1.3.4 | 未知 | 当前平台未安装 |
-| `@img/sharp-libvips-linux-arm64` | 1.3.4 | 未知 | 当前平台未安装 |
-| `@img/sharp-libvips-linux-ppc64` | 1.3.4 | 未知 | 当前平台未安装 |
-| `@img/sharp-libvips-linux-riscv64` | 1.3.4 | 未知 | 当前平台未安装 |
-| `@img/sharp-libvips-linux-s390x` | 1.3.4 | 未知 | 当前平台未安装 |
-| `@img/sharp-libvips-linuxmusl-arm64` | 1.3.4 | 未知 | 当前平台未安装 |
-| `@img/sharp-libvips-linuxmusl-x64` | 1.3.4 | 未知 | 当前平台未安装 |
-| `@img/sharp-linux-arm` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-linux-arm64` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-linux-ppc64` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-linux-riscv64` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-linux-s390x` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-linuxmusl-arm64` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-linuxmusl-x64` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-webcontainers-wasm32` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-win32-arm64` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-win32-ia32` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@img/sharp-win32-x64` | 0.35.5 | 未知 | 当前平台未安装 |
-| `@napi-rs/wasm-runtime` | 1.2.5 | 未知 | 当前平台未安装 |
-| `@next/swc-darwin-arm64` | 16.4.2 | 未知 | 当前平台未安装 |
-| `@next/swc-darwin-x64` | 16.4.2 | 未知 | 当前平台未安装 |
-| `@next/swc-linux-arm64-gnu` | 16.4.2 | 未知 | 当前平台未安装 |
-| `@next/swc-linux-arm64-musl` | 16.4.2 | 未知 | 当前平台未安装 |
-| `@next/swc-linux-x64-musl` | 16.4.2 | 未知 | 当前平台未安装 |
-| `@next/swc-win32-arm64-msvc` | 16.4.2 | 未知 | 当前平台未安装 |
-| `@next/swc-win32-x64-msvc` | 16.4.2 | 未知 | 当前平台未安装 |
-| `@parcel/watcher-android-arm64` | 2.6.0 | 未知 | 当前平台未安装 |
-| `@parcel/watcher-darwin-arm64` | 2.6.0 | 未知 | 当前平台未安装 |
-| `@parcel/watcher-darwin-x64` | 2.6.0 | 未知 | 当前平台未安装 |
-| `@parcel/watcher-freebsd-x64` | 2.6.0 | 未知 | 当前平台未安装 |
-| `@parcel/watcher-linux-arm-glibc` | 2.6.0 | 未知 | 当前平台未安装 |
-| `@parcel/watcher-linux-arm-musl` | 2.6.0 | 未知 | 当前平台未安装 |
-| `@parcel/watcher-linux-arm64-glibc` | 2.6.0 | 未知 | 当前平台未安装 |
-| `@parcel/watcher-linux-arm64-musl` | 2.6.0 | 未知 | 当前平台未安装 |
-| `@parcel/watcher-linux-x64-musl` | 2.6.0 | 未知 | 当前平台未安装 |
-| `@parcel/watcher-win32-arm64` | 2.6.0 | 未知 | 当前平台未安装 |
-| `@parcel/watcher-win32-x64` | 2.6.0 | 未知 | 当前平台未安装 |
-| `@tybys/wasm-util` | 0.10.4 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-android-arm-eabi` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-android-arm64` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-darwin-arm64` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-darwin-x64` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-freebsd-x64` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-linux-arm-gnueabihf` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-linux-arm-musleabihf` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-linux-arm64-gnu` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-linux-arm64-musl` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-linux-loong64-gnu` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-linux-loong64-musl` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-linux-ppc64-gnu` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-linux-riscv64-gnu` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-linux-riscv64-musl` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-linux-s390x-gnu` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-linux-x64-musl` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-openharmony-arm64` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-wasm32-wasi` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-win32-arm64-msvc` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-win32-ia32-msvc` | 1.12.2 | 未知 | 当前平台未安装 |
-| `@unrs/resolver-binding-win32-x64-msvc` | 1.12.2 | 未知 | 当前平台未安装 |
-| `fsevents` | 2.3.3 | 未知 | 当前平台未安装 |
