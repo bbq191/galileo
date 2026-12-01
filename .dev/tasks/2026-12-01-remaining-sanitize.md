@@ -2,10 +2,10 @@
 
 - Task ID: 2026-12-01-remaining-sanitize
 - 负责 bot: galileo
-- 状态: accepted
+- 状态: done
 - 执行方: box-agent
 - 分支: feat/remaining-sanitize（从最新 origin/main 切出）
-- 更新时间: 2026-12-01T10:10:27+08:00
+- 更新时间: 2026-12-01T10:14:37+08:00
 - 引用: 2026-11-19-generalize-sanitize
 
 ## 需求原文
@@ -61,15 +61,23 @@
 box（`box-agent`）用 `oc-exec /home/box/repos/galileo .dev/tasks/2026-12-01-remaining-sanitize.md --push`：状态、结果和推送由包装器处理，执行器只按「分步任务」改代码并跑验收命令。`--push` 时提交信息带 `[skip-notify]`，只发唤醒 B（不发唤醒 A）。不加 `--push` 时只在 box 本地提交，靠唤醒 B 通知。
 
 ## 结果
-
-<!-- 执行方填写 -->
-- 执行方 / 开始–结束时间：
-- base..head：
-- 提交：| 步骤 | 提交号 | 文件 | 说明 |
-- 测试：| 命令 | 通过 / 失败 / 未跑 | 摘要 |
-- 遇到的问题：
+- 执行方 / 开始–结束时间：box-agent（oc-exec） / 2026-12-01T10:10:27+08:00–2026-12-01T10:14:37+08:00
+- base..head：`2541534e2af3af47d7671d023f7f09b8823e0a7f..27cb73b1e2d370ae6dfa8ffd6ab343ea68f1d892`
+- 提交：
+  | 提交号 | 说明 |
+  |---|---|
+  | d51fe74 | chore: 开始执行任务单 2026-12-01-remaining-sanitize [skip-notify] |
+  | 27cb73b | fix: 补齐加密空串与 MariaDB 权限检查 |
+- 改动文件：`.dev/tasks/2026-12-01-remaining-sanitize.md`,`__tests__/lib/encryption-production.test.ts` `__tests__/scripts/mariadb-auth-example.test.ts`,`docs/dependency-licenses.md` `lib/database/encryption.ts`,`manual/security.md` `scripts/fix-auth-mariadb-10.4.sh`
+- 测试：包装器未代跑验收命令，由负责 bot 按任务单核对
+- 遇到的问题：无
 - 偏离：无
-- 未完成：
+- 新建文件（线索）：无
+- 未完成：无
+- 运行记录：`/home/box/oc-runs/2026-12-01-remaining-sanitize-20261201-101027.json`
+- 日志：`/home/box/oc-runs/2026-12-01-remaining-sanitize-20261201-101027.log`
+- 模型：`opencode-go/deepseek-v4.1-flash`
+- 用时：实际运行 4.2 分钟（墙钟 250s / 实际运行 250s；超时按实际运行计）
 
 ## 审查
 
