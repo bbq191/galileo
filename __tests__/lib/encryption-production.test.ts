@@ -59,6 +59,35 @@ describe('数据源口令加密的生产边界', () => {
   });
 });
 
+describe('空串口令的生产边界', () => {
+  it('生产环境空串仍先拒绝缺失或公开示例密钥', () => {
+    setNodeEnv('production');
+    delete process.env.DATABASE_ENCRYPTION_KEY;
+    expect(() => encryptPassword('')).toThrow(/DATABASE_ENCRYPTION_KEY/);
+    expect(() => decryptPassword('')).toThrow(/DATABASE_ENCRYPTION_KEY/);
+
+    for (const placeholder of PUBLIC_ENCRYPTION_KEY_VALUES) {
+      process.env.DATABASE_ENCRYPTION_KEY = placeholder;
+      expect(() => encryptPassword('')).toThrow(/DATABASE_ENCRYPTION_KEY/);
+      expect(() => decryptPassword('')).toThrow(/DATABASE_ENCRYPTION_KEY/);
+    }
+  });
+
+  it('生产环境合法密钥下空串加解密都返回空串', () => {
+    setNodeEnv('production');
+    process.env.DATABASE_ENCRYPTION_KEY = LEGITIMATE;
+    expect(encryptPassword('')).toBe('');
+    expect(decryptPassword('')).toBe('');
+  });
+
+  it('非生产环境缺少密钥时空串仍是空串', () => {
+    setNodeEnv('test');
+    delete process.env.DATABASE_ENCRYPTION_KEY;
+    expect(encryptPassword('')).toBe('');
+    expect(decryptPassword('')).toBe('');
+  });
+});
+
 describe('EncryptionManager 的生产边界', () => {
   it('生产环境缺少 ENCRYPTION_KEY 或使用公开默认值时拒绝，且不生成密文', () => {
     setNodeEnv('production');
